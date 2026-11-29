@@ -201,12 +201,11 @@ static int ssd1351_write(const struct device* dev, const uint16_t x,
 static int ssd1351_set_brightness(const struct device* dev,
 				  const uint8_t brightness)
 {
-	uint8_t scaled = brightness * 0x0F / 100;
+	/* Zephyr brightness is 0..255; master contrast is 0..15. */
+	uint8_t scaled = brightness * 0x0F / UINT8_MAX;
 
-	ssd1351_mipi_transmit(dev, SSD1351_CMD_CONTRASTMASTER, &scaled,
-			      sizeof(scaled));
-
-	return 0;
+	return ssd1351_mipi_transmit(dev, SSD1351_CMD_CONTRASTMASTER, &scaled,
+				    sizeof(scaled));
 }
 
 static void ssd1351_get_capabilities(const struct device* dev,
